@@ -140,9 +140,11 @@ JSON şeması:
     if (provider === "custom") {
       if (!settings.customUrl) throw new Error("Ayarlar'da Kendi Motor URL'si boş.");
       const base = settings.customUrl.replace(/\/$/, "");
+      const headers = { "Content-Type": "application/json" };
+      if (settings.customToken) headers["x-motor-token"] = settings.customToken;
       const res = await fetch(`${base}/generate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ prompt, width, height })
       });
       if (!res.ok) throw new Error(`Özel motor hatası (${res.status})`);
