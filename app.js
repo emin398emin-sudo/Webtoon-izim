@@ -93,8 +93,9 @@
   function handleUrlMotorParam() {
     const params = new URLSearchParams(window.location.search);
     const motor = params.get("motor");
+    const token = params.get("token") || "";
     if (motor) {
-      WTDB.saveSettings({ customUrl: motor, imageProvider: "custom" });
+      WTDB.saveSettings({ customUrl: motor, customToken: token, imageProvider: "custom" });
       history.replaceState({}, "", window.location.pathname);
       showToast("Kendi görsel motorun otomatik bağlandı!");
     }
