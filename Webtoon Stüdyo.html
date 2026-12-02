@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0e15" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Webtoon Stüdyo</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="read-scroll-bar" class="read-scroll-bar hidden"></div>
+
+  <main id="app-main">
+    <!-- 1. OLUŞTUR EKRANI -->
+    <section id="view-create" class="view active">
+      <header class="app-topbar">
+        <div class="brand">
+          <div class="brand-badge">WT</div>
+          <div>
+            <h1>Webtoon Stüdyo</h1>
+            <p class="subtitle">Kişisel Çizgi Roman Atölyen</p>
+          </div>
+        </div>
+        <button id="engine-status-pill" class="status-pill" type="button">
+          <span class="status-dot"></span>
+          <span id="engine-status-label">Test Modu</span>
+        </button>
+      </header>
+
+      <!-- HIZLI DEMO KARTI -->
+      <div id="welcome-demo-card" class="hero-card">
+        <div class="hero-content">
+          <span class="pill-tag">Hızlı Önizleme</span>
+          <h2>Okuyucuyu 1 Dokunuşla Gör</h2>
+          <p class="muted small">API bağlamadan önce 4 panellik örnek bir bölümü Türkçe balonlar ve sürükle-bırak düzenleyiciyle dene.</p>
+          <button id="btn-load-demo" class="btn btn-primary btn-sm" type="button">Örnek Bölümü Aç</button>
+        </div>
+      </div>
+
+      <!-- YARIM KALAN ÇİZİM BANNERI -->
+      <div id="resume-banner" class="card banner-card hidden">
+        <div>
+          <strong>Yarım kalan bir çizim var</strong>
+          <p id="resume-text" class="muted small"></p>
+        </div>
+        <div class="row-actions">
+          <button id="btn-resume-draw" class="btn btn-primary btn-sm" type="button">Devam Et</button>
+          <button id="btn-discard-draft" class="btn btn-ghost btn-sm" type="button">Sil</button>
+        </div>
+      </div>
+
+      <!-- SERİ, KARAKTER DEFTERİ & STİL KARTI -->
+      <div class="card">
+        <div class="card-title-row">
+          <span class="step-badge">1</span>
+          <h2>Seri ve Bölüm Bilgisi</h2>
+        </div>
+
+        <label class="field-label" for="series-select">Seri Seçimi</label>
+        <div class="row-gap">
+          <select id="series-select"></select>
+          <button id="btn-new-series" class="btn btn-secondary" type="button">+ Yeni</button>
+        </div>
+
+        <div id="new-series-box" class="nested-box hidden">
+          <label class="field-label" for="new-series-name">Yeni Seri Adı</label>
+          <div class="row-gap">
+            <input id="new-series-name" type="text" placeholder="Örn: Gölge Avcısı" />
+            <button id="btn-save-series" class="btn btn-primary" type="button">Ekle</button>
+          </div>
+        </div>
+
+        <!-- KARAKTER DEFTERİ -->
+        <div class="charbook-wrap">
+          <button id="btn-toggle-charbook" class="btn btn-secondary btn-sm btn-block" type="button" style="margin-top:10px;">
+            Karakter Defteri (<span id="charbook-count">0</span>)
+          </button>
+          <div id="charbook-panel" class="nested-box hidden">
+            <p class="muted small" style="margin:0 0 8px;">Karakterlerin görünüşü her karede aynı kalsın diye burada tutulur:</p>
+            <div id="charbook-list" class="stack"></div>
+            <div class="row-gap" style="margin-top:10px;">
+              <input id="char-new-name" type="text" placeholder="Ad (Örn: Kaan)" style="flex:1;" />
+              <input id="char-new-desc" type="text" placeholder="Görünüş (siyah saç, uzun palto)" style="flex:1.6;" />
+            </div>
+            <button id="btn-add-char" class="btn btn-primary btn-sm btn-block" type="button">+ Karakter Kaydet</button>
+          </div>
+        </div>
+
+        <label class="field-label" for="episode-title">Bölüm Başlığı</label>
+        <input id="episode-title" type="text" placeholder="Örn: Bölüm 1 — Yağmurlu Gece" />
+
+        <label class="field-label">Çizim Stili</label>
+        <div class="style-grid" id="style-picker">
+          <button type="button" class="style-card active" data-style="webtoon">
+            <span class="style-swatch swatch-webtoon"></span>
+            <strong>Manhwa</strong>
+            <span class="small muted">Kore Webtoon</span>
+          </button>
+          <button type="button" class="style-card" data-style="anime">
+            <span class="style-swatch swatch-anime"></span>
+            <strong>Anime</strong>
+            <span class="small muted">Canlı & Parlak</span>
+          </button>
+          <button type="button" class="style-card" data-style="dark_fantasy">
+            <span class="style-swatch swatch-dark"></span>
+            <strong>Fantezi</strong>
+            <span class="small muted">Dramatik Gölge</span>
+          </button>
+          <button type="button" class="style-card" data-style="sketch">
+            <span class="style-swatch swatch-ink"></span>
+            <strong>Manga</strong>
+            <span class="small muted">Mürekkep & Ton</span>
+          </button>
+        </div>
+        <input type="hidden" id="style-select" value="webtoon" />
+
+        <div class="range-head">
+          <label class="field-label" for="panel-count" style="margin:0;">Panel Sayısı</label>
+          <span class="count-chip"><span id="panel-count-label">6</span> Kare</span>
+        </div>
+        <input id="panel-count" type="range" min="3" max="12" value="6" />
+      </div>
+
+      <!-- HİKÂYE GİRİŞİ -->
+      <div class="card">
+        <div class="card-title-row">
+          <span class="step-badge">2</span>
+          <h2>Hikâyeni Anlat veya Yaz</h2>
+        </div>
+
+        <div class="segmented" role="tablist">
+          <button class="seg-btn active" data-story-mode="ai" type="button">Otomatik Hazırla</button>
+          <button class="seg-btn" data-story-mode="manual" type="button">Gemini Pro / Sıfır Kota</button>
+        </div>
+
+        <div id="mode-ai-box">
+          <div class="row-between" style="margin-top:8px;">
+            <label class="field-label" for="story-input" style="margin:0;">Hikâye veya Sahne Özeti</label>
+            <button id="btn-story-mic" class="btn btn-secondary btn-sm" type="button">🎤 Sesle Anlat</button>
+          </div>
+          <textarea id="story-input" rows="5" style="margin-top:6px;" placeholder="Hikâyeni yaz ya da sağ üstteki mikrofona basıp sesli anlat..."></textarea>
+          <button id="btn-split-story" class="btn btn-primary btn-block" type="button">
+            Senaryo Kartlarını Oluştur
+          </button>
+        </div>
+
+        <div id="mode-manual-box" class="hidden">
+          <p class="muted small" style="margin-top:0;">
+            Gemini Pro sohbetinde API kotası harcamadan senaryo çıkarmak için şablonu kopyala, Gemini’ye gönder, gelen yanıtı kopyalayıp tek dokunuşla buraya aktar.
+          </p>
+          <button id="btn-copy-prompt" class="btn btn-secondary btn-block" type="button">
+            1. Şablonu Kopyala (Gemini’ye Göndermek İçin)
+          </button>
+          <button id="btn-paste-clipboard" class="btn btn-primary btn-block" type="button">
+            2. Panodan Yapıştır ve Kartlara Dönüştür
+          </button>
+          <label class="field-label" for="manual-json-input">veya Elle Yapıştır</label>
+          <textarea id="manual-json-input" rows="4" placeholder='{"characters": {...}, "panels": [...]}'></textarea>
+          <button id="btn-parse-manual" class="btn btn-secondary btn-block" type="button">
+            Kartlara Dönüştür
+          </button>
+        </div>
+      </div>
+
+      <!-- SENARYO KARTLARI -->
+      <div id="scenario-section" class="hidden">
+        <div class="section-head">
+          <h2>Senaryo Kartları</h2>
+          <button id="btn-add-panel-card" class="btn btn-secondary btn-sm" type="button">+ Kare Ekle</button>
+        </div>
+
+        <div id="character-summary-box" class="card char-card small"></div>
+        <div id="scenario-cards-list" class="stack"></div>
+
+        <div id="draw-progress-box" class="card progress-card hidden">
+          <div class="row-between">
+            <strong id="draw-status-text">Hazırlanıyor...</strong>
+            <span id="draw-percent-text" class="count-chip">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="draw-progress-fill" class="progress-fill"></div>
+          </div>
+          <p class="muted small" style="margin:6px 0 0;">Her kare anında telefonuna kaydedilir; çizim bitene kadar ekran açık tutulur.</p>
+        </div>
+
+        <button id="btn-start-drawing" class="btn btn-primary btn-block btn-lg" type="button">
+          Çizimi Başlat ve Okuyucuda Aç
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. KÜTÜPHANE EKRANI -->
+    <section id="view-library" class="view">
+      <header class="page-header">
+        <h1>Kütüphanem</h1>
+        <p class="subtitle">Cihazına kaydedilen seriler ve webtoon bölümleri</p>
+      </header>
+
+      <div class="card toolbar-card">
+        <button id="btn-export-backup" class="btn btn-secondary btn-sm" type="button">Yedek İndir</button>
+        <label class="btn btn-secondary btn-sm file-btn">
+          Yedek Yükle
+          <input id="input-import-backup" type="file" accept="application/json" hidden />
+        </label>
+      </div>
+
+      <div id="library-list" class="stack"></div>
+    </section>
+
+    <!-- 3. OKUYUCU EKRANI -->
+    <section id="view-reader" class="view reader-view">
+      <div id="reader-toolbar" class="reader-toolbar">
+        <button id="btn-reader-back" class="icon-btn" type="button" aria-label="Geri">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <span id="reader-title" class="reader-title">Bölüm Seçilmedi</span>
+        <div class="row-actions">
+          <button id="btn-auto-scroll" class="btn btn-secondary btn-sm" type="button">▶ Oto</button>
+          <button id="btn-toggle-edit" class="btn btn-secondary btn-sm" type="button">Düzenle</button>
+          <button id="btn-export-png" class="btn btn-primary btn-sm" type="button">PNG</button>
+        </div>
+      </div>
+
+      <div id="edit-hint-bar" class="edit-hint-bar hidden">
+        Düzenleme açık: Türkçe balonları parmağınla sürükle, değiştirmek için dokun veya kare üstünden yeni balon / galeri görseli ekle.
+      </div>
+
+      <div id="reader-empty" class="card empty-state">
+        <div class="empty-icon">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg>
+        </div>
+        <h3>Açık Bölüm Yok</h3>
+        <p class="muted small">Kütüphaneden bir bölüm seç ya da yeni bir hikâye oluşturup hemen oku.</p>
+        <button id="btn-empty-demo" class="btn btn-primary btn-sm" type="button">Örnek Bölümü Aç</button>
+      </div>
+
+      <div id="reader-canvas-strip" class="webtoon-strip"></div>
+      <input id="panel-gallery-input" type="file" accept="image/*" hidden />
+    </section>
+
+    <!-- 4. AYARLAR & GİZLİLİK EKRANI -->
+    <section id="view-settings" class="view">
+      <header class="page-header">
+        <h1>Ayarlar & Gizlilik</h1>
+        <p class="subtitle">Tüm anahtarlar ve bölümler sadece bu telefonda saklanır</p>
+      </header>
+
+      <div class="card">
+        <h2>Asistan & Senaryo Motoru</h2>
+        <label class="field-label" for="set-groq-key">Groq API Anahtarı (Ücretsiz & Çok Hızlı)</label>
+        <input id="set-groq-key" type="password" placeholder="gsk_..." autocomplete="off" />
+
+        <label class="field-label" for="set-openrouter-key">OpenRouter API Anahtarı (Yedek)</label>
+        <input id="set-openrouter-key" type="password" placeholder="sk-or-..." autocomplete="off" />
+
+        <label class="field-label" for="set-gemini-key">Gemini API Anahtarı (İsteğe Bağlı)</label>
+        <input id="set-gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
+
+        <label class="field-label" for="set-text-provider">Öncelikli Akıllı Motor</label>
+        <select id="set-text-provider">
+          <option value="groq">Groq (Kota dolarsa OpenRouter)</option>
+          <option value="openrouter">Sadece OpenRouter (:free)</option>
+          <option value="gemini">Gemini API (Kota dolarsa Groq/OpenRouter)</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h2>Görsel Üretim Motoru</h2>
+        <label class="field-label" for="set-image-provider">Aktif Görsel Motoru</label>
+        <select id="set-image-provider">
+          <option value="mock">Yer Tutucu (Test Modu — Anında, Kotasız)</option>
+          <option value="custom">Kendi Motorum (Kaggle / Colab URL)</option>
+          <option value="cloudflare">Cloudflare Workers AI URL</option>
+          <option value="pollinations">Pollinations.ai</option>
+        </select>
+
+        <label class="field-label" for="set-custom-url">Kendi Motor URL (?motor= ile otomatik dolar)</label>
+        <input id="set-custom-url" type="url" placeholder="https://....trycloudflare.com" />
+
+        <label class="field-label" for="set-cf-url">Cloudflare Worker URL (İsteğe bağlı)</label>
+        <input id="set-cf-url" type="url" placeholder="https://webtoon-worker.kullanici.workers.dev" />
+
+        <label class="field-label" for="set-pollinations-key">Pollinations API Anahtarı (İsteğe bağlı)</label>
+        <input id="set-pollinations-key" type="password" placeholder="Anahtar varsa yapıştır" autocomplete="off" />
+
+        <button id="btn-save-settings" class="btn btn-primary btn-block" type="button">Ayarları Kaydet</button>
+      </div>
+
+      <div class="card danger-zone">
+        <h2>Gizlilik ve Veri Temizleme</h2>
+        <p class="muted small">
+          Hiçbir veri harici bir sunucuda tutulmaz. Aşağıdaki butonlarla telefonundaki kayıtları tek dokunuşla temizleyebilirsin.
+        </p>
+        <div class="stack">
+          <button id="btn-clear-keys" class="btn btn-secondary btn-block" type="button">
+            Sadece API Anahtarlarını ve Motor Linkini Sil
+          </button>
+          <button id="btn-wipe-all" class="btn btn-danger btn-block" type="button">
+            Tüm Bölümleri, Görselleri ve Ayarları Kalıcı Sil
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- YÜZEN YÖNETMEN ASİSTANI BUTONU (FAB) -->
+  <button id="agent-fab" class="agent-fab" type="button" aria-label="Webtoon Asistanı">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+    <span id="agent-fab-name">Mira</span>
+  </button>
+
+  <!-- YÖNETMEN ASİSTANI ÇEKMECESİ (BOTTOM SHEET) -->
+  <div id="agent-drawer" class="agent-drawer hidden" role="dialog" aria-modal="true">
+    <div class="agent-sheet">
+      <div class="agent-head">
+        <div class="row-gap">
+          <div id="agent-avatar" class="brand-badge" style="width:38px;height:38px;font-size:0.95rem;">M</div>
+          <div>
+            <strong id="agent-name-label">Mira</strong>
+            <div id="agent-role-label" class="muted small">Tatlı & Sıcakkanlı Yönetmen</div>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button id="btn-agent-tts" class="icon-btn" type="button" title="Sesli Yanıt" aria-label="Sesli Yanıt">🔇</button>
+          <button id="btn-close-agent" class="icon-btn" type="button" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+
+      <div class="persona-bar" id="persona-bar">
+        <button class="persona-pill active" data-persona="mira" type="button">Mira • Tatlı</button>
+        <button class="persona-pill" data-persona="defne" type="button">Defne • Zarif</button>
+        <button class="persona-pill" data-persona="ece" type="button">Ece • Enerjik</button>
+        <button class="persona-pill" data-persona="selin" type="button">Selin • Gizemli</button>
+      </div>
+
+      <div class="agent-chips">
+        <button class="chip-btn" data-agent-cmd="Mevcut sahnelerin çizim tariflerini çok daha etkileyici yap." type="button">✨ Sahneleri Güzelleştir</button>
+        <button class="chip-btn" data-agent-cmd="Tüm konuşma balonlarını daha doğal, kısa ve vurucu Türkçe repliklere çevir." type="button">💬 Balonları Cilala</button>
+        <button class="chip-btn" data-agent-cmd="Bu seriye yakışacak ilginç yeni bir karakter tasarla ve karakter defterine ekle." type="button">🎭 Karakter Ekle</button>
+        <button class="chip-btn" data-agent-cmd="Hikâyem için heyecanlı bir sonraki sahne fikri yaz ve hikâye kutusuna ekle." type="button">⚡ Hikâyeyi Devam Ettir</button>
+      </div>
+
+      <div id="agent-messages" class="agent-messages">
+        <div class="agent-msg bot">
+          Merhaba! Ben senin Webtoon Yönetmeninim. Mikrofona basıp aklındaki hikâyeyi veya değiştirmek istediğin sahneyi Türkçe anlatman yeterli; sahneleri ve Türkçe konuşma balonlarını senin için ben düzenlerim.
+        </div>
+      </div>
+
+      <div class="agent-input-bar">
+        <button id="btn-agent-mic" class="mic-btn" type="button" aria-label="Sesle konuş">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </button>
+        <input id="agent-input" type="text" placeholder="Örn: 2. kareyi yağmurlu yap..." />
+        <button id="btn-agent-send" class="btn btn-primary btn-sm" type="button">Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BALON DÜZENLEME MODALI -->
+  <div id="bubble-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Konuşma Balonunu Düzenle</h3>
+      <label class="field-label" for="modal-bubble-text">Türkçe Konuşma Metni</label>
+      <textarea id="modal-bubble-text" rows="3"></textarea>
+      <label class="field-label" for="modal-bubble-type">Balon Tipi</label>
+      <select id="modal-bubble-type">
+        <option value="konusma">Normal Konuşma</option>
+        <option value="dusunce">Düşünce (Bulut)</option>
+        <option value="bagirma">Bağırma / Vurgu</option>
+      </select>
+      <p class="muted small" style="margin:10px 0 0;">İpucu: Balonu taşımak için Düzenle modunda parmağınla tutup istediğin yere sürükle.</p>
+      <div class="row-between" style="margin-top:14px;">
+        <button id="btn-modal-delete-bubble" class="btn btn-danger btn-sm" type="button">Sil</button>
+        <div class="row-actions">
+          <button id="btn-modal-cancel" class="btn btn-ghost btn-sm" type="button">İptal</button>
+          <button id="btn-modal-save" class="btn btn-primary btn-sm" type="button">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YÜZEN CAM ALT NAVİGASYON -->
+  <nav id="bottom-nav" class="bottom-nav">
+    <button class="nav-btn active" data-view="create" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+      <span>Oluştur</span>
+    </button>
+    <button class="nav-btn" data-view="library" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>Kütüphane</span>
+    </button>
+    <button class="nav-btn" data-view="reader" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/></svg>
+      <span>Okuyucu</span>
+    </button>
+    <button class="nav-btn" data-view="settings" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ayarlar</span>
+    </button>
+  </nav>
+
+  <script src="db.js"></script>
+  <script src="ai.js"></script>
+  <script src="agent.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
