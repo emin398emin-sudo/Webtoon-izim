@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS = {
   textProvider: "groq",
   imageProvider: "mock",
   customUrl: "",
+  customToken: "",
   cfUrl: "",
   pollinationsKey: ""
 };
@@ -35,6 +36,8 @@ window.WTDB = {
       openrouterKey: "",
       geminiKey: "",
       customUrl: "",
+      customToken: "",
+  customToken: "",
       cfUrl: "",
       pollinationsKey: ""
     });
